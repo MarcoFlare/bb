@@ -13,7 +13,10 @@ Settings → Plugins → Claude Code provider and Codex provider, or
 `bb plugin config provider-codex set memoryEnabled false`.
 
 The memory plugin automatically injects a compact index of global memories and
-memories for the current BB project. The index contains summaries only.
+memories for the current BB project. The index contains summaries only. Threads
+in a project listed in the `indexExcludedProjectIds` setting get no index
+(`bb plugin config memory set indexExcludedProjectIds <project ids>`,
+separated by new lines, commas or spaces).
 Settings → Memory lists every memory for the user to edit or delete.
 
 ```sh

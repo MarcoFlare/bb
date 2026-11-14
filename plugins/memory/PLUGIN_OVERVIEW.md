@@ -4,7 +4,7 @@ Give your agents a memory that survives across threads, projects, and providers.
 
 - Global memories for user preferences and cross-project habits.
 - Project memories for commands, conventions, decisions, and verified quirks.
-- A summary catalog that bb adds to the agent's instructions on every turn. The catalog holds summaries only, up to 3,900 characters.
+- A summary catalog that bb adds to the agent's instructions on every turn. The catalog holds summaries only, up to 3,900 characters. The `indexExcludedProjectIds` setting leaves it out of threads in the projects you list.
 - A table in the plugin settings where you review, edit, and delete every stored memory.
 - Kinds, tags, importance, pinning, provenance, and version history for each record.
 

@@ -663,6 +663,10 @@ function displayMemory(memory: MemoryRecord, includeDetails: boolean): string {
   return lines.join("\n");
 }
 
+function parseProjectIds(value: string): ReadonlySet<string> {
+  return new Set(value.split(/[\s,]+/).filter((id) => id.length > 0));
+}
+
 function renderCatalog(store: MemoryStore, projectId: string): string {
   const { memories, total } = store.list("all", projectId, MAX_RESULT_LIMIT);
   const header = [
@@ -810,8 +814,27 @@ export default async function plugin(bb: BbPluginApi) {
     },
   });
 
+  const settings = bb.settings.define({
+    indexExcludedProjectIds: {
+      type: "string",
+      label: "Projects without the memory index",
+      description:
+        "BB project IDs, separated by new lines, commas or spaces. Threads in these projects get no memory index in their instructions. The bb memory CLI still works in them.",
+      experimental_multiline: true,
+      default: "",
+    },
+  });
+  let indexExcludedProjectIds = parseProjectIds(
+    (await settings.get()).indexExcludedProjectIds,
+  );
+  settings.onChange((next) => {
+    indexExcludedProjectIds = parseProjectIds(next.indexExcludedProjectIds);
+  });
+
   bb.agents.contributeInstructions(({ projectId }) =>
-    renderCatalog(store, projectId),
+    indexExcludedProjectIds.has(projectId)
+      ? null
+      : renderCatalog(store, projectId),
   );
 
   bb.cli.register(

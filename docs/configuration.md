@@ -1255,6 +1255,17 @@ bundled skills), and `bbCli`, `pluginAuthoring`, `skillCreator`, and
 configuration is assembled. Disabling the plugin removes its introduction and
 skills.
 
+### Memory
+
+`indexExcludedProjectIds` (default empty) lists BB project IDs, separated by
+new lines, commas or spaces. Threads in those projects get no memory index in
+their instructions; every other project gets the same index as before. A
+running provider session keeps its index until it restarts or resumes. Set it
+on the Memory plugin page, with
+`bb plugin config memory set indexExcludedProjectIds <ids>`, or with SDK
+`plugins.updateSettings({ pluginId: "memory", values: { indexExcludedProjectIds } })`.
+The `bb memory` CLI still works in excluded projects.
+
 ### Claude Code provider
 
 | Setting                      | Default | Effect                                                                                                                                                                                                                                                                |

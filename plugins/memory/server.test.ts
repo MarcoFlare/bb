@@ -104,6 +104,46 @@ describe("bb-plugin-memory", () => {
     expect(instructions?.length).toBeLessThanOrEqual(3_900);
   });
 
+  it("leaves the index out of threads in excluded projects", async () => {
+    const host = await loadPlugin();
+    await addMemory(host, {
+      scope: "global",
+      projectId: "project-a",
+      name: "operator-preference",
+      summary: "A global preference for the operator's own threads.",
+      pinned: true,
+    });
+    const provider = host.harness.registrations.instructionProvider;
+    const indexFor = (projectId: string) =>
+      provider?.({ threadId: `thread-${projectId}`, projectId });
+
+    expect(indexFor("project-shared")).toContain("operator-preference");
+
+    await host.harness.setSettings({
+      indexExcludedProjectIds: " project-shared\n\nproject-guest , ",
+    });
+    expect(indexFor("project-shared")).toBeNull();
+    expect(indexFor("project-guest")).toBeNull();
+    expect(indexFor("project-a")).toContain("operator-preference");
+
+    await host.harness.setSettings({ indexExcludedProjectIds: null });
+    expect(indexFor("project-shared")).toContain("operator-preference");
+  });
+
+  it("applies stored project exclusions from the first thread after load", async () => {
+    const host = createFakePluginHost({
+      pluginId: "memory",
+      settings: { indexExcludedProjectIds: "project-shared" },
+    });
+    await memoryPlugin(host.bb);
+    expect(
+      host.harness.registrations.instructionProvider?.({
+        threadId: "thread-shared",
+        projectId: "project-shared",
+      }),
+    ).toBeNull();
+  });
+
   it("keeps a large injected catalog within budget and points to the CLI remainder", async () => {
     const host = await loadPlugin();
     for (let index = 0; index < 30; index += 1) {

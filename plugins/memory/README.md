@@ -55,6 +55,21 @@ explicitly pass `--scope global`. The injected catalog refreshes at every
 thread start / turn submission, so a successful CLI write is visible on the
 next turn.
 
+## Leave projects out of the catalog
+
+Threads in a project listed in `indexExcludedProjectIds` get no injected
+catalog. Use it for projects whose agents should not see your global
+memories, for example a project whose threads serve other people. List
+project IDs (`bb project list`), separated by new lines, commas or spaces:
+
+```bash
+bb plugin config memory set indexExcludedProjectIds proj_abc123
+bb plugin config memory unset indexExcludedProjectIds
+```
+
+The change applies to sessions that start after it. The `bb memory` CLI and
+the bundled `memory` skill still work in excluded projects.
+
 ## Limitations
 
 - CLI calls require loopback access to the local server. Claude's macOS
