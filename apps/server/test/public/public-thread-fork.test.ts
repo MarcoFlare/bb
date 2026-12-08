@@ -984,6 +984,7 @@ describe("public thread fork route", () => {
       const inputGroups = [textInput("First group"), textInput("Second group")];
 
       await sendThreadMessage(harness.deps, {
+        requestAuth: { kind: "local" },
         originPluginId: null,
         environment,
         payload: {
@@ -1107,9 +1108,11 @@ describe("public thread fork route", () => {
 
       await expect(
         sendThreadMessage(harness.deps, {
+          requestAuth: { kind: "local" },
           originPluginId: null,
           beforeAppendInTransaction: ({ tx }) => {
             appendClientTurnEventInTransaction(tx, {
+              requestAuth: { kind: "local" },
               originPluginId: null,
               environmentId: thread.environmentId,
               execution: {

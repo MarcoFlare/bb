@@ -127,6 +127,13 @@ Queued messages:
 
   The `Sender` column identifies agent threads and system notices; user messages
   leave it blank. The SDK and `--json` include `initiator` and `senderThreadId`.
+  The sender sets those; the server sets `requestAuth` from how the request
+  was authenticated: `connect-session` (the owner's browser through bb
+  Connect, with `accountId`), `credential` (a paired sign-in), `plugin`,
+  `local` (the local token the CLI and agents use), `machine`, `oauth`,
+  `unauthenticated` or `server` (bb's own notices and continuations). A body
+  field or header cannot set it. It is on queued messages, `thread log` user
+  rows and the turn request event; null on messages from before bb kept it.
   Run inside a thread, `tell` and `queue create` record that thread as the
   sender of a message to another thread; a message to the same thread has none.
   SDK: `threads.queue.list` (all threads) and

@@ -313,6 +313,7 @@ describe("thread plugin metadata in agent configuration", () => {
 
       await expect(
         createThreadFromRequest(harness.deps, {
+          requestAuth: { kind: "local" },
           environment: {
             type: "host",
             hostId: host.id,

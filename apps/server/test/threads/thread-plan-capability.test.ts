@@ -37,6 +37,7 @@ describe("plan capability admission", () => {
         const result =
           action === "create"
             ? createThreadFromRequest(harness.deps, {
+                requestAuth: { kind: "local" },
                 ...execution,
                 origin: "cli",
                 startedOnBehalfOf: null,
@@ -46,6 +47,7 @@ describe("plan capability admission", () => {
                 environment: { type: "reuse", environmentId: environment.id },
               })
             : acceptThreadSendRequest(harness.deps, {
+                requestAuth: { kind: "local" },
                 thread: seedThread(harness.deps, {
                   projectId: project.id,
                   environmentId: environment.id,

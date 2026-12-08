@@ -57,7 +57,7 @@ function queue(
   threadId: string,
   text = "hello",
 ) {
-  return createQueuedThreadMessage(db, noopNotifier, {
+  return createQueuedThreadMessage(db, noopNotifier, { requestAuth: { kind: "local" },
     threadId,
     content: textInput(text),
     model: "gpt-5",

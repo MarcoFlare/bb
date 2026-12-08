@@ -63,7 +63,7 @@ it("supersedes an unaccepted retry without repeatedly walking long request histo
         }
       }
     })();
-    const retry = createQueuedThreadMessage(db, noopNotifier, {
+    const retry = createQueuedThreadMessage(db, noopNotifier, { requestAuth: { kind: "local" },
       threadId: thread.id,
       content: [],
       model: "gpt-5",
@@ -194,7 +194,7 @@ it.each([
           clientRequestId: clientId == null ? clientId : requestId(clientId),
         }),
       );
-      const retry = createQueuedThreadMessage(db, noopNotifier, {
+      const retry = createQueuedThreadMessage(db, noopNotifier, { requestAuth: { kind: "local" },
         threadId: thread.id,
         content: [],
         model: "gpt-5",

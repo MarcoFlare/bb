@@ -7,8 +7,13 @@ import {
   parseRequestAppSurface,
   type RequestAppSurface,
 } from "@bb/config/app-surface";
+import type { RequestAuth } from "@bb/domain";
 import type { Context } from "hono";
-import { getRequestAccess, isLoopbackPeer } from "./request-access.js";
+import {
+  getRequestAccess,
+  isLoopbackPeer,
+  type RequestAccessReader,
+} from "./request-access.js";
 import {
   PLUGIN_RPC_CALLER_HEADER,
   type PluginRpcCallerResolution,
@@ -119,4 +124,56 @@ export function resolveRequestSource(
   }
   const surface = resolveRequestAppSurface(context);
   return surface === "api" ? { kind: "api" } : { kind: "app", surface };
+}
+
+/**
+ * How the server records that this request was authenticated, on any message
+ * whose text it supplies. It comes
+ * only from what the server verified: a running plugin's caller token, then
+ * the request's resolved access. Body fields such as `senderThreadId` and
+ * `originPluginId`, and self-declared headers such as `x-bb-cli` or
+ * `x-bb-app-surface`, never reach it.
+ */
+export function resolveRequestAuth(
+  context: RequestHeaderReader & RequestAccessReader,
+  resolvePluginCaller: ResolvePluginRpcCaller,
+): RequestAuth {
+  const pluginCaller = resolvePluginCaller(
+    context.req.header(PLUGIN_RPC_CALLER_HEADER),
+  );
+  if (pluginCaller.ok && pluginCaller.caller.kind === "plugin") {
+    return { kind: "plugin", pluginId: pluginCaller.caller.pluginId };
+  }
+  const access = getRequestAccess(context);
+  switch (access.kind) {
+    case "owner":
+      switch (access.via) {
+        case "connect":
+          return { kind: "connect-session", accountId: access.accountId };
+        case "credential":
+          return {
+            kind: "credential",
+            credentialId: access.credential.id,
+            credentialKind: access.credential.kind,
+            parentCredentialId: access.credential.parentId,
+          };
+        // In-process requests carry no peer; `/access/session` reports them
+        // as local too.
+        case "local":
+        case "in-process":
+          return { kind: "local" };
+        // A plugin token the registry no longer knows (revoked between
+        // access and here) proves nothing about which plugin sent it.
+        case "plugin":
+        case "open":
+          return { kind: "unauthenticated" };
+      }
+      break;
+    case "machine":
+      return { kind: "machine" };
+    case "oauth":
+      return { kind: "oauth" };
+    case "anonymous":
+      return { kind: "unauthenticated" };
+  }
 }

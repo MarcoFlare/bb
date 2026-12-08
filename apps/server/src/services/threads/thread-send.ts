@@ -9,6 +9,7 @@ import type {
   Thread,
   ThreadTurnInitiator,
   TurnRequestTarget,
+  RequestAuth,
 } from "@bb/domain";
 import {
   flattenPromptInputGroups,
@@ -110,6 +111,8 @@ interface SendThreadMessageArgs {
   };
   originPluginId: string | null;
   payload: SendThreadMessagePayload;
+  /** How the request that supplied this text was authenticated. */
+  requestAuth: RequestAuth | null;
   systemNotice?: QueuedMessageSystemNotice;
   thread: Thread;
   trigger: SendThreadMessageTrigger;
@@ -165,6 +168,7 @@ interface AppendAndQueueSendThreadMessageArgs {
   inputGroups?: PromptInput[][];
   originPluginId: string | null;
   queueInTransaction: SendThreadMessageQueueRequest;
+  requestAuth: RequestAuth | null;
   requestId: ClientTurnRequestId;
   senderThreadId: string | null;
   systemNotice: QueuedMessageSystemNotice | undefined;
@@ -423,6 +427,7 @@ export function appendAndQueueSendThreadMessageInTransaction({
   inputGroups,
   originPluginId,
   queueInTransaction,
+  requestAuth,
   requestId,
   senderThreadId,
   systemNotice,
@@ -447,6 +452,7 @@ export function appendAndQueueSendThreadMessageInTransaction({
             execution,
             initiator,
             originPluginId,
+            requestAuth,
             senderThreadId,
             ...(systemNotice !== undefined
               ? {
@@ -668,6 +674,7 @@ async function sendThreadMessageWithoutContextClear(
     input,
     inputGroups,
     originPluginId: args.originPluginId,
+    requestAuth: args.requestAuth,
     ...(args.retryOf !== undefined ? { retryOf: args.retryOf } : {}),
     senderThreadId,
     ...(args.systemNotice !== undefined
@@ -762,6 +769,7 @@ async function sendThreadMessageWithoutContextClear(
       input,
       inputGroups,
       originPluginId: args.originPluginId,
+      requestAuth: args.requestAuth,
       queueInTransaction: ({ tx }) => ({
         lifecycle: recordSentTurnRequestInTransaction(
           { db: tx, hub: deps.hub, logger: deps.logger },
@@ -846,6 +854,7 @@ async function sendThreadMessageWithoutContextClear(
     input,
     inputGroups,
     originPluginId: args.originPluginId,
+    requestAuth: args.requestAuth,
     queueInTransaction: ({ tx }) => ({
       lifecycle: recordSentTurnRequestInTransaction(
         { db: tx, hub: deps.hub, logger: deps.logger },

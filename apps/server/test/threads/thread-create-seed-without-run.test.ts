@@ -90,6 +90,7 @@ describe("thread creation with startedOnBehalfOf (seed-without-run)", () => {
 
       const input = textInput("Continue from the fork point");
       const fork = await createThreadFromRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         environment: {
           type: "host",
           hostId: host.id,
@@ -154,6 +155,7 @@ describe("thread creation with startedOnBehalfOf (seed-without-run)", () => {
       });
 
       const thread = await createThreadFromRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         environment: {
           type: "host",
           hostId: host.id,
@@ -254,6 +256,7 @@ describe("canThreadSpawnChild", () => {
       });
 
       const fork = await createThreadFromRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         environment: {
           type: "host",
           hostId: host.id,
@@ -331,6 +334,7 @@ describe("thread creation child-thread boundary validation", () => {
       async ({ harness, hostId, path, projectId, sourceThreadId }) => {
         const error = await captureCreateError(() =>
           createThreadFromRequest(harness.deps, {
+            requestAuth: { kind: "local" },
             environment: {
               type: "host",
               hostId,
@@ -363,6 +367,7 @@ describe("thread creation child-thread boundary validation", () => {
       async ({ harness, hostId, path, projectId, sourceThreadId }) => {
         const error = await captureCreateError(() =>
           createThreadFromRequest(harness.deps, {
+            requestAuth: { kind: "local" },
             environment: {
               type: "host",
               hostId,
@@ -392,6 +397,7 @@ describe("thread creation child-thread boundary validation", () => {
       async ({ harness, hostId, path, projectId }) => {
         const error = await captureCreateError(() =>
           createThreadFromRequest(harness.deps, {
+            requestAuth: { kind: "local" },
             environment: {
               type: "host",
               hostId,
@@ -418,6 +424,7 @@ describe("thread creation child-thread boundary validation", () => {
       async ({ harness, hostId, path, projectId, sourceThreadId }) => {
         const error = await captureCreateError(() =>
           createThreadFromRequest(harness.deps, {
+            requestAuth: { kind: "local" },
             environment: {
               type: "host",
               hostId,
@@ -464,6 +471,7 @@ describe("thread creation child-thread boundary validation", () => {
           });
 
           const sideChat = await createThreadFromRequest(harness.deps, {
+            requestAuth: { kind: "local" },
             environment: {
               type: "host",
               hostId,
@@ -542,6 +550,7 @@ describe("thread creation child-thread boundary validation", () => {
         });
 
         const sideChat = await createThreadFromRequest(harness.deps, {
+          requestAuth: { kind: "local" },
           environment: {
             type: "host",
             hostId,
@@ -623,6 +632,7 @@ describe("thread creation child-thread boundary validation", () => {
       });
 
       const sideChat = await createThreadFromRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         environment: {
           type: "host",
           hostId: host.id,
@@ -688,6 +698,7 @@ describe("thread creation child-thread boundary validation", () => {
       });
 
       const fork = await createThreadFromRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         environment: {
           type: "reuse",
           environmentId: sourceEnvironment.id,
@@ -733,6 +744,7 @@ describe("thread creation child-thread boundary validation", () => {
         });
 
         const sideChat = await createThreadFromRequest(harness.deps, {
+          requestAuth: { kind: "local" },
           environment: {
             type: "host",
             hostId,
@@ -812,6 +824,7 @@ describe("thread creation child-thread boundary validation", () => {
 
       const error = await captureCreateError(() =>
         createThreadFromRequest(harness.deps, {
+          requestAuth: { kind: "local" },
           environment: {
             type: "host",
             hostId: host.id,
@@ -839,6 +852,7 @@ describe("thread creation child-thread boundary validation", () => {
         async ({ harness, hostId, path, projectId, sourceThreadId }) => {
           const error = await captureCreateError(() =>
             createThreadFromRequest(harness.deps, {
+              requestAuth: { kind: "local" },
               environment: {
                 type: "host",
                 hostId,

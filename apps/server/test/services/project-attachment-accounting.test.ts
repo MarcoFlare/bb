@@ -136,7 +136,7 @@ describe("project attachment accounting", () => {
         id: queued.id,
         threadId: thread.id,
         expectedUpdatedAt: queued.updatedAt,
-        content: input(b.path),
+        content: { input: input(b.path), requestAuth: { kind: "local" } },
       });
       expect(result.kind).toBe("updated");
       acquireProjectAttachmentOwnership(
@@ -154,7 +154,10 @@ describe("project attachment accounting", () => {
           id: queued.id,
           threadId: thread.id,
           expectedUpdatedAt: queued.updatedAt,
-          content: input("missing.txt"),
+          content: {
+            input: input("missing.txt"),
+            requestAuth: { kind: "local" },
+          },
         }).kind,
       ).toBe("stale");
       deleteQueuedThreadMessage(h.db, h.hub, queued.id);

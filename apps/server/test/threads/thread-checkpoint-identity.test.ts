@@ -125,6 +125,7 @@ describe("checkpoint identity through runtime, ingestion, and editing", () => {
             const input: PromptInput[] = [{ type: "text", text, mentions: [] }];
             const request = appendClientTurnEvent(harness.deps, {
               type: "client/turn/requested",
+              requestAuth: { kind: "local" },
               originPluginId: null,
               threadId: source.id,
               environmentId: environment.id,
@@ -161,6 +162,7 @@ describe("checkpoint identity through runtime, ingestion, and editing", () => {
           const thread = getThread(harness.db, source.id);
           if (!thread) throw new Error("Missing source thread");
           const edit = editThreadMessage(harness.deps, {
+            requestAuth: { kind: "local" },
             environment,
             thread,
             payload: {

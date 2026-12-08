@@ -572,6 +572,7 @@ async function createServerPlacedThread(
       executionDefaults,
       origin: request.origin,
       originPluginId: request.originPluginId ?? null,
+      requestAuth: request.requestAuth,
       startedOnBehalfOf: request.startedOnBehalfOf,
       trigger: "user",
     });
@@ -702,6 +703,7 @@ async function createPendingThreadAndAttemptFirstDispatch(
       executionDefaults: executionPlanArgs,
       origin: args.request.origin,
       originPluginId: args.request.originPluginId ?? null,
+      requestAuth: args.request.requestAuth,
       startedOnBehalfOf: args.request.startedOnBehalfOf,
       trigger: "user",
     });

@@ -41,6 +41,7 @@ describe("createThreadRecord", () => {
               pinned: true,
               input: [],
               origin: "app",
+              requestAuth: { kind: "local" },
               pluginMetadata: null,
               projectId: project.id,
               providerId: "codex",
@@ -96,6 +97,7 @@ describe("createThreadRecord", () => {
         createThreadRecord(deps, {
           environmentId: environment.id,
           request: {
+            requestAuth: { kind: "local" },
             environment: {
               environmentId: environment.id,
               type: "reuse",

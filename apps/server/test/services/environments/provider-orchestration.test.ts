@@ -733,6 +733,7 @@ describe("core environment orchestration", () => {
         if (admission === "new reuse") {
           await expect(
             createThreadFromRequest(harness.deps, {
+              requestAuth: { kind: "local" },
               environment: { type: "reuse", environmentId: target.id },
               input: [{ type: "text", text: "Start", mentions: [] }],
               origin: "app",

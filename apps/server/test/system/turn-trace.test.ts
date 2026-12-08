@@ -89,6 +89,7 @@ async function sendFollowUp(
 ): Promise<void> {
   await expect(
     acceptThreadSendRequest(harness.deps, {
+      requestAuth: { kind: "local" },
       payload: {
         input: textInput("traced follow-up"),
         mode: "start",

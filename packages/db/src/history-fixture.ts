@@ -958,6 +958,7 @@ export function buildHistoryFixture(
       attempt: 2,
       reason: "Rate limited",
     },
+    requestAuth: { kind: "server" },
   });
   const queued = createQueuedThreadMessage(db, noopNotifier, {
     ...execution,
@@ -965,6 +966,7 @@ export function buildHistoryFixture(
     content: [{ type: "text", text: "Then update the docs.", mentions: [] }],
     waitingOn: null,
     payload: { kind: "inline" },
+    requestAuth: { kind: "local" },
   });
   if (latestSequence === undefined) {
     throw new Error("Expected the pending request sequence");

@@ -47,6 +47,10 @@ import {
   parseThreadListThreadIds,
 } from "@bb/server-contract";
 import type { Hono } from "hono";
+import {
+  resolveRequestAuth,
+  type ResolvePluginRpcCaller,
+} from "../../request-context.js";
 import type { AppDeps } from "../../types.js";
 import { ApiError } from "../../errors.js";
 import {
@@ -227,7 +231,11 @@ function buildThreadSearchResponse(
   };
 }
 
-export function registerThreadBaseRoutes(app: Hono, deps: AppDeps): void {
+export function registerThreadBaseRoutes(
+  app: Hono,
+  deps: AppDeps,
+  plugins: { resolveRpcCaller: ResolvePluginRpcCaller },
+): void {
   const { get, post, patch, del } = typedRoutes<PublicApiSchema>(app, {
     onValidationError: (msg) => new ApiError(400, "invalid_request", msg),
   });
@@ -411,12 +419,17 @@ export function registerThreadBaseRoutes(app: Hono, deps: AppDeps): void {
     const thread = await createThreadFromRequest(deps, {
       ...payload,
       origin: payload.origin,
+      requestAuth: resolveRequestAuth(context, plugins.resolveRpcCaller),
     });
     return context.json(toThreadResponseFromThread(deps, { thread }), 201);
   });
 
   post(routes.fork, async (context, payload) => {
-    const thread = await createThreadForkFromRequest(deps, payload);
+    const thread = await createThreadForkFromRequest(
+      deps,
+      payload,
+      resolveRequestAuth(context, plugins.resolveRpcCaller),
+    );
     return context.json(toThreadResponseFromThread(deps, { thread }), 201);
   });
 

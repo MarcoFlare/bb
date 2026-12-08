@@ -89,6 +89,7 @@ async function queueGroupOfTwo(
 ): Promise<string[]> {
   for (const text of ["First", "Second"]) {
     await acceptThreadSendRequest(harness.deps, {
+      requestAuth: { kind: "local" },
       payload: { input: textInput(text), mode: "queue-if-active", sendAt },
       thread,
     });
@@ -177,6 +178,7 @@ describe("first message of a pending thread", () => {
         title: "Sender",
       });
       const pending = await createThreadFromRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         environment: {
           type: "host",
           hostId: host.id,
@@ -192,6 +194,7 @@ describe("first message of a pending thread", () => {
       setPluginHookProvider(undefined);
 
       await acceptThreadSendRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         payload: {
           input: textInput("Please review the plan"),
           mode: "auto",
@@ -224,6 +227,7 @@ describe("the plugin that sent a turn", () => {
         status: "idle",
       });
       await acceptThreadSendRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         payload: {
           input: textInput("Run the check"),
           mode: "steer-if-active",
@@ -247,6 +251,7 @@ describe("the plugin that sent a turn", () => {
       });
       const sendAt = Date.now() + 60_000;
       const response = await acceptThreadSendRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         payload: {
           input: textInput("Later"),
           mode: "auto",
@@ -274,6 +279,7 @@ describe("the plugin that sent a turn", () => {
         status: "idle",
       });
       const spawned = await createThreadFromRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         environment: {
           type: "host",
           hostId: host.id,
@@ -300,6 +306,7 @@ describe("the plugin that sent a turn", () => {
         status: "idle",
       });
       await acceptThreadSendRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         payload: { input: textInput("By hand"), mode: "auto" },
         thread,
       });
@@ -326,6 +333,7 @@ describe("queued delivery mode", () => {
         });
         const sendAt = Date.now() + 60_000;
         const response = await acceptThreadSendRequest(harness.deps, {
+          requestAuth: { kind: "local" },
           payload: { input: textInput("Later"), mode, sendAt },
           thread,
         });
@@ -410,6 +418,7 @@ describe("queued context clear", () => {
       });
       respondToHost(harness, fixture);
       const queued = await createQueuedMessageForThread(harness.deps, {
+        requestAuth: { kind: "local" },
         thread: fixture.thread,
         payload: { input: CLEAR_INPUT },
       });
@@ -451,6 +460,7 @@ describe("delivery mode intent", () => {
       mainRun(10, "idle");
       const sendAt = Date.now() + 60_000;
       await acceptThreadSendRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         payload: { input: textInput("Later"), mode: "queue-if-active", sendAt },
         thread,
       });
@@ -484,6 +494,7 @@ describe("delivery mode intent", () => {
         const sendAt = Date.now() + 60_000;
         for (const mode of modes) {
           await acceptThreadSendRequest(harness.deps, {
+            requestAuth: { kind: "local" },
             payload: { input: textInput(mode), mode, sendAt },
             thread,
           });
@@ -536,6 +547,7 @@ describe("queue intent after the dispatch hook", () => {
       mainRun(10, "idle");
       const sendAt = Date.now() + 60_000;
       await acceptThreadSendRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         payload: { input: textInput("Later"), mode: "queue-if-active", sendAt },
         thread,
       });
@@ -627,6 +639,7 @@ describe("execution sources on a drained re-attempt", () => {
       });
       const sendAt = Date.now() + 60_000;
       await acceptThreadSendRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         payload: {
           input: textInput("Later"),
           mode: "queue-if-active",

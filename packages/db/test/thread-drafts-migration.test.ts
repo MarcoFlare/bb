@@ -69,6 +69,7 @@ it.each([false, true])(
         pluginId: string | null,
       ) =>
         createQueuedThreadMessage(db, noopNotifier, {
+          requestAuth: null,
           threadId,
           content,
           model: "test-model",

@@ -97,6 +97,7 @@ import {
 } from "../../services/threads/thread-provisioning.js";
 import { archiveThreadAndChildren } from "../../services/threads/thread-archive.js";
 import {
+  resolveRequestAuth,
   resolveRequestSource,
   type ResolvePluginRpcCaller,
 } from "../../request-context.js";
@@ -239,16 +240,17 @@ export function registerThreadActionRoutes(
   const keyedSends = new Map<string, Promise<SendMessageResponse>>();
   post(routes.send, async (context, payload) => {
     const thread = requirePublicThread(deps.db, context.req.param("id"));
+    const requestAuth = resolveRequestAuth(context, plugins.resolveRpcCaller);
     const key = context.req.header(IDEMPOTENCY_KEY_HEADER);
     if (key === undefined) {
       return context.json(
-        await acceptThreadSendRequest(deps, { payload, thread }),
+        await acceptThreadSendRequest(deps, { payload, requestAuth, thread }),
       );
     }
     const id = `${thread.id} ${key}`;
     let result = keyedSends.get(id);
     if (result === undefined) {
-      result = acceptThreadSendRequest(deps, { payload, thread });
+      result = acceptThreadSendRequest(deps, { payload, requestAuth, thread });
       keyedSends.set(id, result);
       result.then(
         () => {
@@ -271,6 +273,7 @@ export function registerThreadActionRoutes(
     const result = await editThreadMessage(deps, {
       environment,
       payload,
+      requestAuth: resolveRequestAuth(context, plugins.resolveRpcCaller),
       thread,
     });
     return context.json(result);
@@ -287,6 +290,7 @@ export function registerThreadActionRoutes(
     const thread = requirePublicThread(deps.db, context.req.param("id"));
     const queuedMessage = await createQueuedMessageForThread(deps, {
       payload,
+      requestAuth: resolveRequestAuth(context, plugins.resolveRpcCaller),
       thread,
     });
     return context.json(queuedMessage, 201);
@@ -385,7 +389,16 @@ export function registerThreadActionRoutes(
       thread,
     });
     const result = updateQueuedThreadMessage(deps.db, deps.hub, {
-      content,
+      content:
+        content === null
+          ? null
+          : {
+              input: content,
+              requestAuth: resolveRequestAuth(
+                context,
+                plugins.resolveRpcCaller,
+              ),
+            },
       execution,
       reschedule:
         payload.sendAt === undefined ? null : { sendAt: payload.sendAt },
@@ -408,6 +421,13 @@ export function registerThreadActionRoutes(
         409,
         "invalid_request",
         "Queued message changed since editing began",
+      );
+    }
+    if (result.kind === "invalid_sender") {
+      throw new ApiError(
+        409,
+        "invalid_request",
+        "This queued message is grouped with messages from a differently signed-in sender; ungroup it first",
       );
     }
     if (result.kind === "invalid_execution_options") {
@@ -503,7 +523,11 @@ export function registerThreadActionRoutes(
 
   post(routes.compact, async (context) => {
     const thread = requirePublicThread(deps.db, context.req.param("id"));
-    await compactThreadContext(deps, thread);
+    await compactThreadContext(
+      deps,
+      thread,
+      resolveRequestAuth(context, plugins.resolveRpcCaller),
+    );
     return context.json(operationInProgress());
   });
 

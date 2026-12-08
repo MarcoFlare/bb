@@ -41,6 +41,7 @@ describe("project execution defaults persistence", () => {
       });
 
       await createThreadFromRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         origin: "app",
         startedOnBehalfOf: null,
         projectId: project.id,
@@ -86,6 +87,7 @@ describe("project execution defaults persistence", () => {
       });
 
       await createThreadFromRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         origin: "app",
         startedOnBehalfOf: null,
         projectId: project.id,
@@ -154,6 +156,7 @@ describe("project execution defaults persistence", () => {
       });
 
       await createThreadFromRequest(harness.deps, {
+        requestAuth: { kind: "local" },
         origin: "app",
         originKind: "fork",
         startedOnBehalfOf: null,

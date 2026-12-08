@@ -46,6 +46,7 @@ describe("thread provisioning state", () => {
     const { context } = requestThreadProvision(
       { db, hub },
       {
+        requestAuth: { kind: "local" },
         originPluginId: null,
         author: { initiator: "user", senderThreadId: null },
         thread,

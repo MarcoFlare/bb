@@ -44,6 +44,7 @@ describe("environment reprovisioning", () => {
       let thrownError: ApiError | null = null;
       try {
         await createThreadFromRequest(harness.deps, {
+          requestAuth: { kind: "local" },
           startedOnBehalfOf: null,
           environment: {
             type: "host",

@@ -33,6 +33,7 @@ import type {
   PromptInput,
   QueuedMessageWaitingOn,
   RecordedPermissionMode,
+  RequestAuth,
   StoredThreadEventDataForType,
   ThreadEventScope,
   ThreadEventItemType,
@@ -278,6 +279,7 @@ export function seedQueuedMessage(
   },
 ) {
   return createQueuedThreadMessage(deps.db, deps.hub, {
+    requestAuth: { kind: "local" },
     threadId: args.threadId,
     content: args.content,
     model: args.model ?? "gpt-5",
@@ -387,6 +389,7 @@ export function seedThreadRuntimeState(
     providerThreadId: string;
     permissionMode?: RecordedPermissionMode;
     reasoningLevel?: string;
+    requestAuth?: RequestAuth;
     sequenceStart?: number;
     serviceTier?: string;
     threadId: string;
@@ -428,6 +431,9 @@ export function seedThreadRuntimeState(
       },
       initiator: "user",
       senderThreadId: null,
+      ...(args.requestAuth === undefined
+        ? {}
+        : { requestAuth: args.requestAuth }),
       request: {
         method: "turn/start",
         params: {},

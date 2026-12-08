@@ -15,7 +15,7 @@ export function registerThreadRoutes(
   deps: AppDeps,
   plugins: { resolveRpcCaller: ResolvePluginRpcCaller },
 ): void {
-  registerThreadBaseRoutes(app, deps);
+  registerThreadBaseRoutes(app, deps, plugins);
   registerThreadActionRoutes(app, deps, plugins);
   registerThreadBackgroundTaskRoutes(app, deps);
   registerThreadDataRoutes(app, deps);

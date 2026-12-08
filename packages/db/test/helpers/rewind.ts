@@ -290,6 +290,17 @@ export function dropQueuedMessageSourcesAndCompactFirstColumns(
   for (const name of ["execution_input_sources", "compact_first"])
     if (columns.some((existing) => existing.name === name))
       db.$client.exec(`ALTER TABLE queued_thread_messages DROP COLUMN ${name}`);
+  dropQueuedMessageRequestAuthColumn(db);
+}
+
+export function dropQueuedMessageRequestAuthColumn(db: DbConnection): void {
+  const columns = db.$client
+    .prepare<[], { name: string }>("PRAGMA table_info(queued_thread_messages)")
+    .all();
+  if (columns.some((column) => column.name === "request_auth"))
+    db.$client.exec(
+      "ALTER TABLE queued_thread_messages DROP COLUMN request_auth",
+    );
 }
 
 export function rewindHostMachineKindColumns(db: DbConnection): void {

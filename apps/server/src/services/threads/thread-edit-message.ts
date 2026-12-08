@@ -24,6 +24,7 @@ import {
 import {
   threadScope,
   type PromptInput,
+  type RequestAuth,
   type Thread,
   type ThreadEvent,
 } from "@bb/domain";
@@ -421,6 +422,7 @@ export async function editThreadMessage(
   args: {
     environment: Parameters<typeof requireReadyThreadEnvironment>[0];
     payload: EditMessageRequest;
+    requestAuth: RequestAuth;
     thread: Thread;
   },
 ): Promise<EditMessageResponse> {
@@ -656,6 +658,7 @@ export async function editThreadMessage(
       systemNotice: null,
       origin: null,
       originPluginId: null,
+      requestAuth: args.requestAuth,
       startedOnBehalfOf: null,
       trigger: "user",
     });
